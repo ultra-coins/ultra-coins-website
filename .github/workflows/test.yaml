@@ -4,10 +4,16 @@ on:
   pull_request:
     branches: ['main']
   workflow_dispatch:
+  # deploy.yaml からも呼び出して、同じチェックを通ったものだけをデプロイする
+  workflow_call:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: website
+permissions:
+  contents: read
+
+# 同じ PR に続けて push したら、古いほうの実行は止める (deploy.yaml から呼ばれたときは止めない)
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -19,5 +25,5 @@ jobs:
         uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
-      - name: Astro Check
-        run: nix develop --command bash -c "npm install && npm run astro check"
+      - name: Check and Build
+        run: nix develop --command bash -c "pnpm install --frozen-lockfile && pnpm check && pnpm build"

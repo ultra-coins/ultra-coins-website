@@ -1,0 +1,91 @@
+---
+import lightCable from '../assets/light-cable.svg';
+import { SITE } from '../consts';
+
+// ファーストビューの LCP 要素なので優先して読み込む
+const cable = {
+  src: lightCable.src,
+  width: lightCable.width,
+  height: lightCable.height,
+  alt: '',
+  fetchpriority: 'high',
+} as const;
+---
+
+<div class="first-view">
+  <img {...cable} class="cable cable--left" />
+  <img {...cable} class="cable cable--right" />
+  <div class="font-krona">
+    <h1 class="title">{SITE.name}</h1>
+    <p class="tagline">{SITE.tagline}</p>
+  </div>
+</div>
+
+<style>
+  .first-view {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100lvh;
+  }
+
+  .cable {
+    position: absolute;
+  }
+
+  .cable--left {
+    bottom: 0;
+    left: 0;
+    margin: 0 0 -100px -50px;
+    transform: rotateX(180deg) rotateZ(200deg);
+  }
+
+  .cable--right {
+    top: 0;
+    right: 0;
+    margin: -50px -100px 0 0;
+    transform: rotateZ(320deg);
+  }
+
+  .title,
+  .tagline {
+    position: relative;
+    padding: 10px 0;
+    background-color: rgb(40 40 40 / 0.6);
+  }
+
+  .title {
+    font-size: 2.39em;
+    text-align: center;
+  }
+
+  .tagline {
+    margin: 1em 0;
+    font-size: 0.8em;
+    font-weight: bold;
+  }
+
+  @media (min-width: 350px) {
+    .title {
+      font-size: 2.6em;
+    }
+  }
+
+  @media (min-width: 400px) {
+    .title {
+      font-size: 3em;
+    }
+  }
+
+  @media (min-width: 455px) {
+    .title {
+      font-size: 3.5em;
+    }
+
+    .tagline {
+      font-size: 1em;
+    }
+  }
+</style>

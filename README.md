@@ -1,8 +1,8 @@
 # Ultra-Coins の Website
 
-このレポジトリは、Ultra-Coins のウェブサイトとして機能します。
+このレポジトリは、Ultra-Coins のウェブサイト (https://ultra.coins.tsukuba.ac.jp/) として機能します。
 
-ウェブサイトは、Astro を使用しています。
+ウェブサイトは [Astro](https://astro.build/) で作られた静的サイトで、ビルド結果を nginx のコンテナで配信しています。
 
 ## DeepWiki
 
@@ -16,8 +16,13 @@ https://deepwiki.com/ultra-coins/ultra-coins-website/
 ### 非 Nix ユーザーの場合
 
 Node.js と pnpm をインストールしてください。
+pnpm のバージョンは `package.json` の `packageManager` で固定されているので、corepack を使うと自動で揃います。
 
-その後、以下のコマンドをレポジトリのルートを実行してください。
+```shell
+corepack enable
+```
+
+その後、以下のコマンドをレポジトリのルートで実行してください。
 
 ```shell
 pnpm i
@@ -30,8 +35,119 @@ nix develop -c $SHELL
 pnpm i
 ```
 
-## 開発環境の立ち上げ
+## コマンド
+
+| コマンド       | 内容                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`     | 開発サーバーを立ち上げる (http://localhost:4321)                               |
+| `pnpm build`   | `dist/` に静的サイトをビルドする                                               |
+| `pnpm preview` | ビルド結果をローカルで確認する                                                 |
+| `pnpm check`   | `astro check` による型チェックと Prettier の整形チェック (CI でも実行されます) |
+| `pnpm format`  | Prettier でコードを整形する                                                    |
+
+Docker でビルド・配信を確認する場合は、以下を実行すると http://localhost:5000 で見られます。
 
 ```shell
-pnpm run dev
+docker compose up --build
 ```
+
+## UI のチェック
+
+Nix の開発環境には [agent-browser](https://github.com/vercel-labs/agent-browser) が入っています。`pnpm build && pnpm preview` で立ち上げたサイトを、ブラウザを自動操作して確認できます。
+
+```shell
+agent-browser open http://localhost:4321/
+agent-browser snapshot              # アクセシビリティツリー (読み上げ時の構造) を確認
+agent-browser screenshot --full page.png
+agent-browser set device "iPhone 14" # スマホ表示
+agent-browser errors                # JavaScript のエラー
+```
+
+> [!NOTE]
+> NixOS では agent-browser が自動でダウンロードする Chrome が起動しないので、`AGENT_BROWSER_EXECUTABLE_PATH` にシステムの Chrome / Chromium のパスを指定してください。
+
+## ディレクトリ構成
+
+```text
+src/
+├── assets/          # 画像 (astro:assets で最適化される)
+│   ├── light-cable.svg     # ファーストビューの光ケーブルの装飾
+│   ├── logo.svg            # ロゴ。favicon・ホーム画面アイコンはここから生成される
+│   ├── og-image.png        # SNS カード画像の元画像 (ビルド時に 1200×630 に変換)
+│   └── ultra-coins.webp    # 「Ultra-Coinsとは」のポスター (ビルド時に AVIF / WebP の各サイズに変換)
+├── components/      # ページを構成するコンポーネント
+│   ├── Section.astro       # 見出し付きセクションの共通部品
+│   ├── FirstView.astro
+│   ├── Introduction.astro
+│   ├── Blog.astro
+│   ├── Flow.astro
+│   ├── Header.astro
+│   ├── Footer.astro
+│   └── Loading.astro
+├── layouts/
+│   ├── Layout.astro       # <head> (メタ情報・OGP・フォント) とフッターを含む全体の枠
+│   └── ErrorLayout.astro  # 404 / 500 ページ共通のレイアウト
+├── lib/
+│   └── icons.ts     # ロゴから PNG / ICO を作る処理
+├── pages/
+│   ├── index.astro, 404.astro, 500.astro
+│   ├── favicon.ico.ts           # /favicon.ico
+│   ├── icons/[icon].png.ts      # /icons/*.png (apple-touch-icon, Android 用)
+│   ├── manifest.webmanifest.ts  # /manifest.webmanifest
+│   ├── robots.txt.ts            # /robots.txt (ブログのサイトマップも案内する)
+│   └── sitemap.xml.ts           # /sitemap.xml
+├── styles/
+│   └── global.css   # 色・幅などのデザイントークン (CSS 変数) と全体のスタイル
+└── consts.ts        # サイト名・説明文・ブログ URL・連絡先・アイコンのサイズなどの定数
+nginx/nginx.conf     # 本番コンテナの nginx 設定
+```
+
+## 編集するときのポイント
+
+- **文言・URL・メールアドレス**: 複数箇所で使うものは `src/consts.ts` にまとめています。
+- **色・余白**: `src/styles/global.css` の `:root` にある CSS 変数を使ってください。`--color-brand` はロゴの黄色で、hover / focus など操作に反応する部分に使います (光ケーブルのオレンジは `light-cable.svg` の中の色です)。
+- **フォント**: Astro の [Fonts API](https://docs.astro.build/en/guides/fonts/) で Google Fonts (Krona One / Sawarabi Gothic) をビルド時にダウンロードし、自サイトから配信しています。設定は `astro.config.mjs` の `fonts` にあり、CSS からは `var(--font-krona)` / `var(--font-sawarabi)` (またはユーティリティクラス `.font-krona` / `.font-sawarabi`) で使います。Sawarabi Gothic (日本語) は、`src/` のソースに含まれる文字だけに絞ったフォントを作っています (ファイル数・サイズを大幅に減らすため)。`src/` の外 (外部 API など) から日本語の文章を持ってきて表示する場合は、`astro.config.mjs` の `sourceGlyphs` にその文字を加えてください。文字の一覧は設定を読み込むときに作るので、`pnpm dev` の実行中に新しい漢字などを書き足した場合は、開発サーバーを再起動すると反映されます。
+- **画像**: `src/assets/` に置き、`astro:assets` の `<Image />` / `<Picture />` で読み込むと、表示サイズに合わせてリサイズ・圧縮されます。AVIF を使う場合は、対応していないブラウザ向けに `<Picture formats={['avif']} fallbackFormat="webp">` で WebP も出してください。URL を固定したいファイルが必要になったら `public/` を作って置きます。
+- **スタイル**: 基本的に各コンポーネントの `<style>` (スコープ付き) に書きます。メディアクエリはモバイルファースト (`min-width`) で書いています。
+- **セクションの追加**: `<Section id="..." title="...">` で囲むと、見出しのスタイルとページ内リンク (`/#id`) がそろいます。トップページには `#about` / `#blog` / `#join` があります。
+
+## メタ情報・アイコン
+
+`<head>` の中身は `src/layouts/Layout.astro` にまとまっています。
+
+| 種類           | 内容                                                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 基本           | `title` / `description` / `canonical` / `theme-color` / `color-scheme`。エラーページは `noindex`                                          |
+| アイコン       | `favicon.ico` (16 / 32 / 48px) と SVG favicon、`apple-touch-icon` (180px)、`manifest.webmanifest` (192px / 512px / maskable 512px)        |
+| SNS            | Open Graph (`og:*`) と X の `twitter:card` / `twitter:creator`。X はタイトル・説明・画像を `og:*` から読む                                |
+| 構造化データ   | トップページに JSON-LD (`WebSite` と `Organization`)                                                                                      |
+| クローラー向け | `/robots.txt` と `/sitemap.xml`。robots.txt はドメインのルートのものしか読まれないので、ブログ (`/blog/sitemap.xml`) もここで案内している |
+
+- 説明文やサイト名は `src/consts.ts` の `SITE` を変えると、`<head>`・manifest・構造化データのすべてに反映されます。
+- **ロゴを変えるとき**: `src/assets/logo.svg` を差し替えるだけで、favicon・各種 PNG アイコンはビルド時に作り直されます。SVG は正方形で、文字はパスに変換しておいてください (SVG を画像として表示するときは Web フォントが使えないため)。Inkscape なら「パス → オブジェクトをパスへ」で変換できます。
+- 今の `logo.svg` は [ultra-coins-logo](https://github.com/ultra-coins/ultra-coins-logo) の `ultra-coins-square-black-background.svg` の正方形部分を切り出し、「UC」の文字 (Roboto Black) をパスにしたものです。ロゴは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (作成者: Yuki Osada)、Roboto は Apache License 2.0 で配布されています。
+- **SNS カード画像を変えるとき**: `src/assets/og-image.png` を差し替えます。ビルド時に中央を基準に 1200×630 へ切り抜かれるので、大事な要素は中央に寄せてください。
+
+## デプロイ
+
+`main` ブランチに push されると GitHub Actions (`.github/workflows/deploy.yaml`) が以下を行います。
+
+1. `.github/workflows/test.yaml` を呼び出し、`pnpm check` (型チェック・整形チェック) と `pnpm build` を実行
+2. 1 が通ったら、コンテナイメージをビルドして `ghcr.io` に push
+3. `release/prod.compose.yaml` を `release` ブランチに push
+
+Pull Request でも同じ `test.yaml` が実行されるので、PR で通ったチェックとデプロイ前のチェックは常に同じです。
+
+デプロイは同時に 1 つしか動かず、続けて push した場合は順番に実行されます。PR に続けて push した場合は、古いほうのチェックが止まります。
+
+コンテナのビルドには BuildKit (Docker 23 以降の標準) が必要です。
+
+## 依存パッケージの更新
+
+[Renovate](https://docs.renovatebot.com/) (`renovate.json`) が更新の Pull Request を作ります。
+
+- `package.json` に書いてあるパッケージ・GitHub Actions・コンテナイメージなどは、新しいバージョンが出ると個別に PR が作られます。
+- 間接的な依存 (依存パッケージがさらに依存しているもの) は `pnpm-lock.yaml` にしか載らないため、週に 1 回 lockfile 全体を更新する PR (Lock file maintenance) で更新します。
+- 脆弱性が見つかったパッケージは、間接的な依存も含めて ([OSV](https://osv.dev/) を参照して) すぐに PR が作られます。
+
+手元で確認する場合は `pnpm audit` (既知の脆弱性) と `pnpm outdated` (新しいバージョン) を使ってください。

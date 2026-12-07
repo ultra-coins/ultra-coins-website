@@ -1,6 +1,4 @@
 {
   "nixEnvSelector.nixFile": "${workspaceFolder}/flake.nix",
-  "cSpell.words": [
-    "hottate"
-  ]
+  "cSpell.words": ["hottate"]
 }

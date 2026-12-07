@@ -1,0 +1,63 @@
+---
+import { Picture } from 'astro:assets';
+import Section from './Section.astro';
+import ultraCoins from '../assets/ultra-coins.webp';
+---
+
+<Section id="about" title="Ultra-Coinsとは">
+  <div class="body">
+    <p class="text font-sawarabi">
+      Ultra-Coinsとは、情報科学類生とOB・OG向けの超正統派コンピューティング人材育成環境です。
+    </p>
+    {/* AVIF に対応していないブラウザには WebP を返す */}
+    <Picture
+      src={ultraCoins}
+      alt="Ultra-Coinsのポスター「究極のコインズ」"
+      pictureAttributes={{ class: 'image' }}
+      width={350}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[350, 700, 1050]}
+      sizes="min(350px, 100vw - 40px)"
+    />
+  </div>
+</Section>
+
+<style>
+  .body {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .text {
+    font-size: 1.2em;
+  }
+
+  .image {
+    display: block;
+    width: min(350px, 100%);
+    margin: 0 auto;
+  }
+
+  .image :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 990px) {
+    .body {
+      flex-flow: row wrap-reverse;
+      gap: 30px;
+    }
+
+    .text {
+      width: 60%;
+      min-width: 350px;
+    }
+
+    .image {
+      margin: 0;
+    }
+  }
+</style>
