@@ -1,0 +1,46 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  status: number;
+  message: string;
+}
+
+const { status, message } = Astro.props;
+---
+
+<Layout title={`${status} ${message}`} noindex>
+  <Header />
+  <main class="error font-krona">
+    <h1 class="status">{status}</h1>
+    <p class="message">{message}</p>
+    <a href="/" class="back">Go back to home</a>
+  </main>
+</Layout>
+
+<style>
+  .error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100lvh;
+    text-align: center;
+  }
+
+  .status {
+    margin: 0;
+    /* 幅の広いフォントなので、340px 未満の画面では画面幅に合わせて縮める */
+    font-size: min(7em, 33vw);
+  }
+
+  .message {
+    margin: 20px 0;
+    font-size: 2em;
+  }
+
+  .back {
+    margin: 10px 0;
+  }
+</style>

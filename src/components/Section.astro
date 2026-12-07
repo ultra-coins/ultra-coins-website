@@ -1,0 +1,24 @@
+---
+interface Props {
+  /** セクションの id。ページ内リンク (#id) と見出しの関連付けに使う */
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section id={id} aria-labelledby={titleId}>
+  <h2 id={titleId} class="title font-sawarabi">{title}</h2>
+  <slot />
+</section>
+
+<style>
+  .title {
+    margin: var(--section-gap) 0 50px;
+    font-size: 2.5em;
+    font-weight: normal;
+    text-align: center;
+  }
+</style>

@@ -5,22 +5,22 @@ on:
     branches: ['main']
   workflow_dispatch:
 
+# 既定では何も書き込めないようにして、必要なジョブだけに権限を与える
+permissions:
+  contents: read
+
+# release ブランチへの push が競合しないよう、デプロイは 1 つずつ順番に行う
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: website
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Install Nix
-        uses: cachix/install-nix-action@v31
-        with:
-          nix_path: nixpkgs=channel:nixpkgs-unstable
-      - name: Check Articles
-        run: nix develop --command bash -c "npm install && npm run astro check"
+    uses: ./.github/workflows/test.yaml
   container:
     needs: check
     runs-on: ubuntu-latest
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Get Current Time (Tag Name)
         id: tag
-        run: echo "time=$(date +%Y%m%d%H%M%S%9N)" >> $GITHUB_OUTPUT
+        run: echo "time=$(date +%Y%m%d%H%M%S%9N)" >> "$GITHUB_OUTPUT"
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4
         with:
@@ -49,7 +49,7 @@ jobs:
       - name: Show release/prod.compose.yaml
         run: cat release/prod.compose.yaml
       - name: Push prod.compose.yaml to release branch
-        uses: s0/git-publish-subdir-action@develop
+        uses: s0/git-publish-subdir-action@ac113f6bfe8896e85a373534242c949a7ea74c98 # develop (2025-02-13)
         env:
           REPO: self
           BRANCH: release

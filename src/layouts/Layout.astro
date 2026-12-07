@@ -1,84 +1,68 @@
+---
+import { Font, getImage } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import { AUTHOR, FAVICON_SIZES, SITE, iconPath } from '../consts';
+import logo from '../assets/logo.svg';
+import ogSource from '../assets/og-image.png';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 検索結果に載せないページ (エラーページなど) */
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, noindex = false } = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// SNS のカード画像は 1200×630 (1.91:1) が各サービス共通の推奨サイズ
+const ogImage = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', format: 'png' });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
+---
+
 <!doctype html>
 <html lang="ja">
   <head>
-    <!-- meta settings start -->
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta property="description" content="Ultra-Coinsのウェブサイトです。" />
-    <meta name="keyword" content="Ultra-Coins, coins, ウルトラコインズ, 筑波大学, 情報情報科学類" />
-    <link
-      rel="shortcut icon"
-      href="https://raw.githubusercontent.com/ultra-coins/ultra-coins-website/main/public/favicon.ico"
-    />
-    <meta name="theme-color" content="rgb(15.29, 15.29, 15.29)" />
-    <!-- meta settings end -->
-    <!-- Twitter card settings start -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@yuki_osada0808" />
-    <meta name="twitter:creator" content="@yuki_osada0808" />
-    <meta name="twitter:title" content="Ultra-Coins" />
-    <meta name="twitter:description" content="Ultra-Coinsのウェブサイトです。" />
-    <meta
-      name="twitter:image"
-      content="https://raw.githubusercontent.com/ultra-coins/ultra-coins-website/main/public/og-image.png"
-    />
-    <meta name="twitter:image:alt" content="Ultra-Coinsのウェブサイト ファーストビュー" />
-    <!-- Twitter card settings end -->
-    <!-- Google fonts start -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Krona+One&family=Sawarabi+Gothic&display=swap"
-      rel="stylesheet"
-    />
-    <!-- Google fonts end -->
-    <!-- OG setting start -->
-    <meta property="og:site_name" content="Ultra-Coins" />
-    <meta property="og:description" content="Ultra-Coinsのウェブサイトです。" />
-    <meta
-      property="og:image"
-      content="https://raw.githubusercontent.com/ultra-coins/ultra-coins-website/main/public/og-image.png"
-    />
-    <meta property="og:image:width" content="3072" />
-    <meta property="og:image:height" content="1440" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="dark" />
+
+    <link rel="icon" href="/favicon.ico" sizes={FAVICON_SIZES.map((s) => `${s}x${s}`).join(' ')} />
+    <link rel="icon" href={logo.src} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={iconPath('apple-touch-icon')} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <Font cssVariable="--font-krona" preload />
+    <Font cssVariable="--font-sawarabi" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ultra.coins.tsukuba.ac.jp/" />
-    <!-- OG setting end -->
-    <title>Ultra-Coins</title>
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(ogImage.attributes.width)} />
+    <meta property="og:image:height" content={String(ogImage.attributes.height)} />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline}`} />
+
+    {/* X は title / description / image を og:* から読むので、og に無いものだけ書く */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={AUTHOR.twitter} />
+
+    <slot name="head" />
   </head>
   <body>
     <slot />
+    <Footer />
   </body>
 </html>
-
-<style is:global>
-  html,
-  body {
-    padding: 0;
-    margin: 0;
-    background-color: #282828;
-  }
-
-  body {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    grid-template-columns: 100%;
-    min-height: 100vh;
-  }
-
-  * {
-    color: #ffffff;
-  }
-
-  .krona-one-regular {
-    font-family: 'Krona One', serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-
-  .sawarabi-gothic-regular {
-    font-family: 'Sawarabi Gothic', serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-</style>

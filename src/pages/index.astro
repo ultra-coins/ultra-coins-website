@@ -1,38 +1,72 @@
 ---
-import Loading from '../components/loading/index.astro';
-import FirstView from '../components/first-view/index.astro';
-import Introduction from '../components/introduction/index.astro';
-import Blog from '../components/blog/index.astro';
-import Flow from '../components/flow/index.astro';
-import Footer from '../components/footer';
 import Layout from '../layouts/Layout.astro';
+import Loading from '../components/Loading.astro';
+import FirstView from '../components/FirstView.astro';
+import Introduction from '../components/Introduction.astro';
+import Blog from '../components/Blog.astro';
+import Flow from '../components/Flow.astro';
+import { CONTACT_EMAIL, SITE, iconPath } from '../consts';
+
+const siteUrl = new URL('/', Astro.site).href;
+
+// 検索結果のサイト名 (WebSite) と組織情報 (Organization) を伝える構造化データ
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: SITE.name,
+      alternateName: SITE.alternateName,
+      inLanguage: 'ja',
+      publisher: { '@id': `${siteUrl}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}#organization`,
+      url: siteUrl,
+      name: SITE.name,
+      alternateName: SITE.alternateName,
+      description: SITE.description,
+      email: CONTACT_EMAIL,
+      logo: new URL(iconPath('icon-512'), Astro.site).href,
+    },
+  ],
+};
 ---
 
 <Layout>
+  {/* ローディング画面 (Loading.astro の #loading) は JavaScript で消すので、JS が無効なら最初から出さない */}
+  <noscript slot="head">
+    <style is:inline>
+      #loading {
+        display: none;
+      }
+    </style>
+  </noscript>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(structuredData)} />
   <Loading />
-  <section class="section">
+  <main class="main">
     <FirstView />
     <div class="container">
       <Introduction />
       <Blog />
       <Flow />
     </div>
-  </section>
-  <Footer />
+  </main>
 </Layout>
 
 <style>
-  .section {
-    width: 100%;
-    overflow: hidden;
-    padding: 0;
-    margin: 0 0 300px 0;
-    background-color: #282828;
+  .main {
+    margin-bottom: 300px;
+    /* 画面外にはみ出す light-cable を切り取る */
+    overflow-x: clip;
   }
 
   .container {
-    max-width: 1024px;
     width: calc(100% - 40px);
+    max-width: var(--content-width);
     margin: 0 auto;
   }
 </style>

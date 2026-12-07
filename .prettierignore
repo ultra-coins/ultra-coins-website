@@ -1,0 +1,7 @@
+dist/
+.astro/
+.claude/
+node_modules/
+pnpm-lock.yaml
+# デプロイ時に CI が書き換える本番用ファイル
+release/

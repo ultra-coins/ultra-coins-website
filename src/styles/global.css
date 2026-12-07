@@ -1,0 +1,55 @@
+:root {
+  --color-bg: #282828;
+  --color-bg-deep: #141414;
+  --color-text: #ffffff;
+  --color-text-muted: rgb(255 255 255 / 0.7);
+  --color-line: rgb(255 255 255 / 0.5);
+  /* ロゴ (logo.svg) の黄色。hover / focus など操作に反応する部分の色 */
+  --color-brand: #e7b52b;
+
+  --content-width: 1024px;
+  --text-width: 780px;
+  --section-gap: 180px;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--color-text);
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+
+.font-krona {
+  font-family: var(--font-krona);
+}
+
+.font-sawarabi {
+  font-family: var(--font-sawarabi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}
