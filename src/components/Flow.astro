@@ -2,28 +2,26 @@
 import Section from './Section.astro';
 import { CONTACT_EMAIL } from '../consts';
 
-const steps = [
-  {
-    title: '毎週行われる学生会議を見学する。',
-    body: '3D棟212室で、毎週水曜日18:30~から約1時間程学生会議をしています。学生会議の間、Ultra-Coinsの見学をすることが可能です。',
-  },
-  {
-    title: `${CONTACT_EMAIL} に入室希望のメールを送る。`,
-    body: `Ultra-Coinsに興味を持っていただいた方は、${CONTACT_EMAIL}に入室の旨を書いたメールをお送りください。その後の手続きは、メールの返信でお伝えいたします。`,
-  },
-];
+const mailto = `mailto:${CONTACT_EMAIL}`;
 ---
 
 <Section id="join" title="入室方法">
   <ol class="steps">
-    {
-      steps.map(({ title, body }) => (
-        <li class="step">
-          <h3 class="step-title font-sawarabi">{title}</h3>
-          <p>{body}</p>
-        </li>
-      ))
-    }
+    <li class="step">
+      <p class="step-label font-krona" aria-hidden="true">STEP 1</p>
+      <h3 class="step-title font-sawarabi">学生会議を見学する</h3>
+      <p class="step-body">
+        3D棟212室で、毎週水曜日18:30から約1時間、学生会議をしています。学生会議の間、Ultra-Coinsを見学できます。
+      </p>
+    </li>
+    <li class="step">
+      <p class="step-label font-krona" aria-hidden="true">STEP 2</p>
+      <h3 class="step-title font-sawarabi">入室希望のメールを送る</h3>
+      <p class="step-body">
+        Ultra-Coinsに興味を持っていただいた方は、入室希望の旨を書いたメールをお送りください。その後の手続きは、メールの返信でお伝えします。
+      </p>
+      <a class="mail font-sawarabi" href={mailto}>{CONTACT_EMAIL}</a>
+    </li>
   </ol>
 </Section>
 
@@ -34,24 +32,69 @@ const steps = [
     padding: 0;
     /* none にすると Safari がリストとして読み上げなくなるので、空文字列のマーカーで消す */
     list-style-type: '';
-    counter-reset: step;
-    overflow-wrap: anywhere;
   }
 
+  /* タイムライン: 各ステップの左に点を置き、次のステップの点まで線でつなぐ */
   .step {
-    counter-increment: step;
+    --dot: 13px;
+    --rail: 6px; /* 点の中心 (= 線) の位置 */
+    position: relative;
+    padding: 0 0 56px 40px;
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0.3em;
+    left: calc(var(--rail) - var(--dot) / 2);
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background-color: var(--color-brand);
+  }
+
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(0.3em + var(--dot) + 6px);
+    bottom: 6px;
+    left: calc(var(--rail) - 0.5px);
+    width: 1px;
+    background-color: var(--color-line);
+  }
+
+  .step-label {
+    margin: 0 0 8px;
+    color: var(--color-text-muted);
+    letter-spacing: 0.1em;
   }
 
   .step-title {
-    margin: 16px 0;
-    font-size: 1.5em;
+    margin: 0 0 12px;
     font-weight: normal;
   }
 
-  /* 番号は見た目用。読み上げはリスト (ol) の番号に任せるので、代替テキストを空にする */
-  .step-title::before {
-    content: counter(step) '.'; /* 代替テキスト構文に未対応のブラウザ向け */
-    content: counter(step) '.' / '';
-    margin: 0 20px 0 10px;
+  .step-body {
+    margin: 0;
+    line-height: 1.8;
+    word-break: auto-phrase;
+  }
+
+  .mail {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 1.3em;
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--color-brand);
+    text-underline-offset: 4px;
+    transition: color 0.3s;
+  }
+
+  .mail:is(:hover, :focus-visible) {
+    color: var(--color-brand);
   }
 </style>

@@ -2,7 +2,8 @@
   --color-bg: #282828;
   --color-bg-deep: #141414;
   --color-text: #ffffff;
-  --color-text-muted: rgb(255 255 255 / 0.7);
+  /* 補助的な文字 (概要のラベルなど) にだけ使う。本文は白で統一する */
+  --color-text-muted: rgb(255 255 255 / 0.6);
   --color-line: rgb(255 255 255 / 0.5);
   /* ロゴ (logo.svg) の黄色。hover / focus など操作に反応する部分の色 */
   --color-brand: #e7b52b;
@@ -31,6 +32,12 @@ main {
 
 a {
   color: inherit;
+}
+
+/* 文字サイズは本文で統一する (大きいのはセクション見出し h2 とファーストビューだけ) */
+h3,
+h4 {
+  font-size: 1em;
 }
 
 :focus-visible {

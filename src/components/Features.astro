@@ -1,0 +1,57 @@
+---
+import Section from './Section.astro';
+
+const features = [
+  {
+    title: '自由に実験できる環境',
+    body: 'サーバーやネットワーク機器を自由に配置して実験できます。グローバル IP アドレスなどのネットワーク資源が豊富にある、他大学の情報系にはない唯一無二の恵まれた環境です。',
+  },
+  {
+    title: 'OB・OG の協力',
+    body: 'プログラミング言語や言語処理系の開発、システムソフトウェア、セキュリティなど、専門分野の高度な知見を持つ OB・OG の協力を得られます。OB・OG による特別講義も主催しています。',
+  },
+  {
+    title: 'とにかく楽しいことを',
+    body: '現在はネットワーク関連の活動が中心ですが、それ以外のこともできます。とにかくなんか楽しいことをやりまくっています。',
+  },
+];
+---
+
+<Section id="features" title="Ultra-Coinsの特徴">
+  <div class="features">
+    {
+      features.map(({ title, body }) => (
+        <article class="feature">
+          <h3 class="feature-title font-sawarabi">{title}</h3>
+          <p>{body}</p>
+        </article>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .features {
+    display: grid;
+    gap: 48px 40px;
+  }
+
+  .feature-title {
+    margin: 0 0 16px;
+    padding-left: 16px;
+    border-left: 3px solid var(--color-brand);
+    font-weight: normal;
+  }
+
+  .feature p {
+    margin: 0;
+    line-height: 1.8;
+    word-break: auto-phrase;
+  }
+
+  @media (min-width: 800px) {
+    .features {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
