@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # direnv setting folder
 .direnv/
+
+# temporary files
+tmp
+

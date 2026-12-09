@@ -1,14 +1,44 @@
 ---
 import { Picture } from 'astro:assets';
 import Section from './Section.astro';
+import BlogLink from './BlogLink.astro';
 import ultraCoins from '../assets/ultra-coins.webp';
+
+/** 人数を更新したら MEMBERS_AS_OF も合わせて変える */
+const MEMBERS_AS_OF = '2026年12月時点';
+
+const overview = [
+  { label: '活動場所', value: '3D212', note: '第3エリア D棟 2階' },
+  { label: '定例MT', value: '毎週水曜 18:30〜', note: '約1時間' },
+  { label: '学部生', value: '22人' },
+  { label: '院生', value: '1人' },
+];
 ---
 
 <Section id="about" title="Ultra-Coinsとは">
   <div class="body">
-    <p class="text font-sawarabi">
-      Ultra-Coinsとは、情報科学類生とOB・OG向けの超正統派コンピューティング人材育成環境です。
-    </p>
+    <div class="text">
+      <p class="lead font-sawarabi">
+        Ultra-Coinsとは、情報科学類生とOB・OG向けの超正統派コンピューティング人材育成環境です。
+      </p>
+      <dl class="overview font-sawarabi">
+        {
+          overview.map(({ label, value, note }) => (
+            <div class="overview-row">
+              <dt class="overview-label">{label}</dt>
+              <dd class="overview-value">
+                {value}
+                {note && `（${note}）`}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="overview-as-of font-sawarabi">人数は{MEMBERS_AS_OF}</p>
+      <div class="blog">
+        <BlogLink />
+      </div>
+    </div>
     {/* AVIF に対応していないブラウザには WebP を返す */}
     <Picture
       src={ultraCoins}
@@ -26,11 +56,46 @@ import ultraCoins from '../assets/ultra-coins.webp';
 <style>
   .body {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
+    gap: 40px;
   }
 
-  .text {
-    font-size: 1.2em;
+  .lead {
+    margin-top: 0;
+    word-break: auto-phrase;
+  }
+
+  .overview {
+    display: grid;
+    gap: 12px;
+    margin: 32px 0 0;
+  }
+
+  /* 黄色の線は項目ごとに分けて、つながって見えないようにする */
+  .overview-row {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding: 6px 0 6px 16px;
+    border-left: 3px solid var(--color-brand);
+  }
+
+  .overview-label {
+    color: var(--color-text-muted);
+  }
+
+  .overview-value {
+    margin: 0;
+  }
+
+  .blog {
+    margin-top: 40px;
+  }
+
+  .overview-as-of {
+    margin: 8px 0 0;
+    text-align: right;
   }
 
   .image {
@@ -47,16 +112,16 @@ import ultraCoins from '../assets/ultra-coins.webp';
 
   @media (min-width: 990px) {
     .body {
-      flex-flow: row wrap-reverse;
-      gap: 30px;
+      flex-direction: row;
+      align-items: center;
     }
 
     .text {
-      width: 60%;
-      min-width: 350px;
+      flex: 1;
     }
 
     .image {
+      flex: none;
       margin: 0;
     }
   }
