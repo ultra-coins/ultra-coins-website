@@ -10,14 +10,15 @@ const titleId = `${id}-title`;
 ---
 
 <section id={id} aria-labelledby={titleId}>
-  <h2 id={titleId} class="title font-sawarabi">{title}</h2>
+  <h2 id={titleId} class="title">{title}</h2>
   <slot />
 </section>
 
 <style>
   .title {
     margin: var(--section-gap) 0 50px;
-    font-size: 2.5em;
+    /* 400px 未満の狭い画面では「Ultra-Coinsとは」がハイフンで折り返さないよう、画面幅に合わせて縮める */
+    font-size: min(2.5em, 10vw);
     font-weight: normal;
     text-align: center;
   }

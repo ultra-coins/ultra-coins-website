@@ -3,13 +3,14 @@ import { Picture } from 'astro:assets';
 import Section from './Section.astro';
 import BlogLink from './BlogLink.astro';
 import ultraCoins from '../assets/ultra-coins.webp';
+import { MEETING } from '../consts';
 
 /** 人数を更新したら MEMBERS_AS_OF も合わせて変える */
 const MEMBERS_AS_OF = '2026年12月時点';
 
 const overview = [
-  { label: '活動場所', value: '3D212', note: '第3エリア D棟 2階' },
-  { label: '定例MT', value: '毎週水曜 18:30〜', note: '約1時間' },
+  { label: '活動場所', value: MEETING.room, note: MEETING.roomDetail },
+  { label: '定例MT', value: `毎週${MEETING.weekday} ${MEETING.start}〜`, note: MEETING.duration },
   { label: '学部生', value: '22人' },
   { label: '院生', value: '1人' },
 ];
@@ -18,23 +19,21 @@ const overview = [
 <Section id="about" title="Ultra-Coinsとは">
   <div class="body">
     <div class="text">
-      <p class="lead font-sawarabi">
-        Ultra-Coinsとは、情報科学類生とOB・OG向けの超正統派コンピューティング人材育成環境です。
-      </p>
-      <dl class="overview font-sawarabi">
+      <p class="lead">Ultra-Coinsとは、情報科学類生とOB・OG向けの超正統派コンピューティング人材育成環境です。</p>
+      <dl class="overview">
         {
           overview.map(({ label, value, note }) => (
-            <div class="overview-row">
-              <dt class="overview-label">{label}</dt>
+            <div class="overview-row accent-bar">
+              <dt>{label}：</dt>
               <dd class="overview-value">
                 {value}
-                {note && `（${note}）`}
+                {note && <span class="overview-note">（{note}）</span>}
               </dd>
             </div>
           ))
         }
       </dl>
-      <p class="overview-as-of font-sawarabi">人数は{MEMBERS_AS_OF}</p>
+      <p class="overview-as-of">人数は{MEMBERS_AS_OF}</p>
       <div class="blog">
         <BlogLink />
       </div>
@@ -62,7 +61,6 @@ const overview = [
 
   .lead {
     margin-top: 0;
-    word-break: auto-phrase;
   }
 
   .overview {
@@ -77,25 +75,25 @@ const overview = [
     grid-template-columns: 5.5em 1fr;
     gap: 16px;
     align-items: baseline;
-    padding: 6px 0 6px 16px;
-    border-left: 3px solid var(--color-brand);
-  }
-
-  .overview-label {
-    color: var(--color-text-muted);
+    padding-block: 6px;
   }
 
   .overview-value {
     margin: 0;
   }
 
-  .blog {
-    margin-top: 40px;
+  /* 狭い画面でも括弧の途中で折り返さない */
+  .overview-note {
+    white-space: nowrap;
   }
 
   .overview-as-of {
     margin: 8px 0 0;
     text-align: right;
+  }
+
+  .blog {
+    margin-top: 40px;
   }
 
   .image {

@@ -27,5 +27,5 @@ pnpm-debug.log*
 .direnv/
 
 # temporary files
-tmp
+tmp/
 

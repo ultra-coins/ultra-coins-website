@@ -2,15 +2,19 @@
   --color-bg: #282828;
   --color-bg-deep: #141414;
   --color-text: #ffffff;
-  /* 補助的な文字 (概要のラベルなど) にだけ使う。本文は白で統一する */
+  /* 補助的な文字 (入室方法の STEP 番号) にだけ使う。本文は白で統一する */
   --color-text-muted: rgb(255 255 255 / 0.6);
   --color-line: rgb(255 255 255 / 0.5);
-  /* ロゴ (logo.svg) の黄色。hover / focus など操作に反応する部分の色 */
+  /* ロゴ (logo.svg) の黄色。アクセントの線や点と、hover / focus など操作に反応する部分に使う */
   --color-brand: #e7b52b;
 
   --content-width: 1024px;
   --text-width: 780px;
   --section-gap: 180px;
+  /* 本文より目立たせたい文字 (ブログの見出し・メールアドレス) のサイズ */
+  --font-size-emphasis: 1.3em;
+  /* 本文 (説明文・箇条書き) の行間 */
+  --line-height-body: 1.8;
 }
 
 html,
@@ -24,6 +28,10 @@ body {
   flex-direction: column;
   min-height: 100vh;
   color: var(--color-text);
+  /* 書体は Sawarabi Gothic で統一する (英字のロゴ・見出しなどは .font-krona で Krona One にする) */
+  font-family: var(--font-sawarabi);
+  /* 日本語を文節の途中で折り返さない */
+  word-break: auto-phrase;
 }
 
 main {
@@ -35,8 +43,7 @@ a {
 }
 
 /* 文字サイズは本文で統一する (大きいのはセクション見出し h2 とファーストビューだけ) */
-h3,
-h4 {
+h3 {
   font-size: 1em;
 }
 
@@ -45,12 +52,14 @@ h4 {
   outline-offset: 4px;
 }
 
-.font-krona {
-  font-family: var(--font-krona);
+/* 左に黄色の縦線を引くアクセント (小見出しや概要の各項目) */
+.accent-bar {
+  padding-left: 16px;
+  border-left: 3px solid var(--color-brand);
 }
 
-.font-sawarabi {
-  font-family: var(--font-sawarabi);
+.font-krona {
+  font-family: var(--font-krona);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,6 @@
 ---
-import type { ImageMetadata } from 'astro';
 import Section from './Section.astro';
-import Photo from './Photo.astro';
-import fiberCeiling from '../assets/photos/fiber-ceiling.webp';
-import fiberCable from '../assets/photos/fiber-cable.webp';
+import Photo, { type Props as PhotoProps } from './Photo.astro';
 import enternetNoc from '../assets/photos/enternet-noc.webp';
 import dashboard from '../assets/photos/dashboard.webp';
 
@@ -11,43 +8,22 @@ interface Activity {
   title: string;
   body: string[];
   points?: string[];
-  /** aspect を省略した写真は切り抜かずに元の比率で表示する */
-  photos: { src: ImageMetadata; alt: string; caption?: string; aspect?: string }[];
+  /** 表示幅はこのコンポーネントで決めるので、width 以外を渡す */
+  photo: Omit<PhotoProps, 'width'>;
 }
 
 const activities: Activity[] = [
-  {
-    title: '光ファイバー引き',
-    body: ['3D212 と WORD 部屋の間を光ファイバーで接続しました。天井裏に自分たちでケーブルを通しています。'],
-    points: ['計算機室に相互接続点を追加', 'WORD 部屋に ENTERNET 経由で IPv6 接続性を提供'],
-    photos: [
-      {
-        src: fiberCeiling,
-        alt: '脚立に乗って天井裏にケーブルを通している様子',
-        caption: '天井裏にケーブルを通す',
-        aspect: '4 / 3',
-      },
-      {
-        src: fiberCable,
-        alt: '壁に固定された光ファイバーケーブル',
-        caption: '計算機室に追加した相互接続点',
-        aspect: '4 / 3',
-      },
-    ],
-  },
   {
     title: 'ENTERNET つくば NOC',
     body: [
       '独立行政法人 情報処理推進機構 (IPA) と国立情報学研究所 (NII) と Ultra-Coins が連携し、AS63798 をネットワークに関する教育や研究を目的とする個人や組織へのインターネット接続性の提供に使用しています。',
       'つくば拠点 (3D212) と東京拠点を持ち、Interop Tokyo での接続性の提供も行いました。',
     ],
-    photos: [
-      {
-        src: enternetNoc,
-        alt: 'つくば拠点のラック。VM 基盤、4 台のルーター、スイッチが並ぶ',
-        caption: 'つくば拠点 (3D212) の様子',
-      },
-    ],
+    photo: {
+      src: enternetNoc,
+      alt: 'つくば拠点のラック。VM 基盤、4 台のルーター、スイッチが並ぶ',
+      caption: 'つくば拠点 (3D212) の様子',
+    },
   },
   {
     title: '様々な共用システム',
@@ -58,7 +34,11 @@ const activities: Activity[] = [
       'HedgeDoc による議事録ツール',
       'WireGuard による VPN',
     ],
-    photos: [{ src: dashboard, alt: '機器の状態を表示するダッシュボードの画面', caption: 'ダッシュボード' }],
+    photo: {
+      src: dashboard,
+      alt: 'スイッチの各ポートの状態と通信量を表示する Grafana のダッシュボード',
+      caption: 'ダッシュボード',
+    },
   },
 ];
 ---
@@ -66,10 +46,10 @@ const activities: Activity[] = [
 <Section id="activities" title="活動例">
   <div class="activities">
     {
-      activities.map(({ title, body, points, photos }) => (
+      activities.map(({ title, body, points, photo }) => (
         <article class="activity">
           <div class="activity-text">
-            <h3 class="activity-title font-sawarabi">{title}</h3>
+            <h3 class="activity-title accent-bar">{title}</h3>
             {body.map((text) => (
               <p>{text}</p>
             ))}
@@ -81,11 +61,7 @@ const activities: Activity[] = [
               </ul>
             )}
           </div>
-          <div class="activity-photos">
-            {photos.map((photo) => (
-              <Photo {...photo} width={500} />
-            ))}
-          </div>
+          <Photo {...photo} width={500} />
         </article>
       ))
     }
@@ -106,32 +82,21 @@ const activities: Activity[] = [
 
   .activity-title {
     margin: 0 0 16px;
-    padding-left: 16px;
-    border-left: 3px solid var(--color-brand);
     font-weight: normal;
   }
 
   .activity-text p {
-    line-height: 1.8;
-    word-break: auto-phrase;
+    line-height: var(--line-height-body);
   }
 
   .points {
     margin: 16px 0 0;
     padding-left: 1.4em;
-    line-height: 1.8;
+    line-height: var(--line-height-body);
   }
 
   .points li::marker {
     color: var(--color-brand);
-  }
-
-  /* 写真が複数あるときは横に並べて、縦に伸びすぎないようにする */
-  .activity-photos {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    gap: 16px;
   }
 
   @media (min-width: 800px) {
