@@ -1,34 +1,44 @@
 ---
 import Section from './Section.astro';
-import { CONTACT_EMAIL } from '../consts';
+import { CONTACT_EMAIL, MEETING } from '../consts';
 
-const mailto = `mailto:${CONTACT_EMAIL}`;
+const steps = [
+  {
+    title: '学生会議を見学する',
+    body: `${MEETING.room} (${MEETING.roomDetail}) で、毎週${MEETING.weekday} ${MEETING.start}から${MEETING.duration}、学生会議をしています。学生会議の間、Ultra-Coinsを見学できます。`,
+  },
+  {
+    title: '入室希望のメールを送る',
+    body: 'Ultra-Coinsに興味を持っていただいた方は、入室希望の旨を書いたメールをお送りください。その後の手続きは、メールの返信でお伝えします。',
+    /** 本文の下に連絡先のメールアドレスを出す */
+    showMail: true,
+  },
+  {
+    title: '入室完了',
+    body: 'メールでお伝えする手続きが済んだら、入室完了です。Ultra-Coinsのメンバーとして、一緒に色々やってみましょう！',
+  },
+];
 ---
 
 <Section id="join" title="入室方法">
   <ol class="steps">
-    <li class="step">
-      <p class="step-label font-krona" aria-hidden="true">STEP 1</p>
-      <h3 class="step-title font-sawarabi">学生会議を見学する</h3>
-      <p class="step-body">
-        3D棟212室で、毎週水曜日18:30から約1時間、学生会議をしています。学生会議の間、Ultra-Coinsを見学できます。
-      </p>
-    </li>
-    <li class="step">
-      <p class="step-label font-krona" aria-hidden="true">STEP 2</p>
-      <h3 class="step-title font-sawarabi">入室希望のメールを送る</h3>
-      <p class="step-body">
-        Ultra-Coinsに興味を持っていただいた方は、入室希望の旨を書いたメールをお送りください。その後の手続きは、メールの返信でお伝えします。
-      </p>
-      <a class="mail font-sawarabi" href={mailto}>{CONTACT_EMAIL}</a>
-    </li>
-    <li class="step">
-      <p class="step-label font-krona" aria-hidden="true">STEP 3</p>
-      <h3 class="step-title font-sawarabi">入室完了</h3>
-      <p class="step-body">
-        メールでお伝えする手続きが済んだら、入室完了です。Ultra-Coinsのメンバーとして、一緒に色々やってみましょう！
-      </p>
-    </li>
+    {
+      steps.map(({ title, body, showMail }, i) => (
+        <li class="step">
+          {/* 番号は見た目用。読み上げはリスト (ol) の番号に任せる */}
+          <p class="step-label font-krona" aria-hidden="true">
+            STEP {i + 1}
+          </p>
+          <h3 class="step-title">{title}</h3>
+          <p class="step-body">{body}</p>
+          {showMail && (
+            <a class="mail" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+          )}
+        </li>
+      ))
+    }
   </ol>
 </Section>
 
@@ -87,14 +97,13 @@ const mailto = `mailto:${CONTACT_EMAIL}`;
 
   .step-body {
     margin: 0;
-    line-height: 1.8;
-    word-break: auto-phrase;
+    line-height: var(--line-height-body);
   }
 
   .mail {
     display: inline-block;
     margin-top: 16px;
-    font-size: 1.3em;
+    font-size: var(--font-size-emphasis);
     overflow-wrap: anywhere;
     text-decoration-color: var(--color-brand);
     text-underline-offset: 4px;

@@ -74,14 +74,18 @@ src/
 │   ├── light-cable.svg     # ファーストビューの光ケーブルの装飾
 │   ├── logo.svg            # ロゴ。favicon・ホーム画面アイコンはここから生成される
 │   ├── og-image.png        # SNS カード画像の元画像 (ビルド時に 1200×630 に変換)
-│   └── ultra-coins.webp    # 「Ultra-Coinsとは」のポスター (ビルド時に AVIF / WebP の各サイズに変換)
+│   ├── ultra-coins.webp    # 「Ultra-Coinsとは」のポスター (ビルド時に AVIF / WebP の各サイズに変換)
+│   └── photos/             # 「活動例」の写真・スクリーンショット
 ├── components/      # ページを構成するコンポーネント
 │   ├── Section.astro       # 見出し付きセクションの共通部品
-│   ├── FirstView.astro
-│   ├── Introduction.astro
-│   ├── Blog.astro
-│   ├── Flow.astro
-│   ├── Header.astro
+│   ├── Photo.astro         # キャプション付き写真の共通部品 (AVIF / WebP)
+│   ├── FirstView.astro     # ファーストビュー
+│   ├── Introduction.astro  # Ultra-Coinsとは (概要・人数・ブログへのリンク)
+│   ├── BlogLink.astro      # ブログへのリンクカード
+│   ├── Features.astro      # Ultra-Coinsの特徴
+│   ├── Activities.astro    # 活動例
+│   ├── Flow.astro          # 入室方法 (タイムライン)
+│   ├── Header.astro        # エラーページのヘッダー
 │   ├── Footer.astro
 │   └── Loading.astro
 ├── layouts/
@@ -98,18 +102,21 @@ src/
 │   └── sitemap.xml.ts           # /sitemap.xml
 ├── styles/
 │   └── global.css   # 色・幅などのデザイントークン (CSS 変数) と全体のスタイル
-└── consts.ts        # サイト名・説明文・ブログ URL・連絡先・アイコンのサイズなどの定数
+└── consts.ts        # サイト名・説明文・ブログ URL・連絡先・活動場所と定例MT・アイコンのサイズなどの定数
 nginx/nginx.conf     # 本番コンテナの nginx 設定
 ```
 
 ## 編集するときのポイント
 
 - **文言・URL・メールアドレス**: 複数箇所で使うものは `src/consts.ts` にまとめています。
-- **色・余白**: `src/styles/global.css` の `:root` にある CSS 変数を使ってください。`--color-brand` はロゴの黄色で、hover / focus など操作に反応する部分に使います (光ケーブルのオレンジは `light-cable.svg` の中の色です)。
-- **フォント**: Astro の [Fonts API](https://docs.astro.build/en/guides/fonts/) で Google Fonts (Krona One / Sawarabi Gothic) をビルド時にダウンロードし、自サイトから配信しています。設定は `astro.config.mjs` の `fonts` にあり、CSS からは `var(--font-krona)` / `var(--font-sawarabi)` (またはユーティリティクラス `.font-krona` / `.font-sawarabi`) で使います。Sawarabi Gothic (日本語) は、`src/` のソースに含まれる文字だけに絞ったフォントを作っています (ファイル数・サイズを大幅に減らすため)。`src/` の外 (外部 API など) から日本語の文章を持ってきて表示する場合は、`astro.config.mjs` の `sourceGlyphs` にその文字を加えてください。文字の一覧は設定を読み込むときに作るので、`pnpm dev` の実行中に新しい漢字などを書き足した場合は、開発サーバーを再起動すると反映されます。
-- **画像**: `src/assets/` に置き、`astro:assets` の `<Image />` / `<Picture />` で読み込むと、表示サイズに合わせてリサイズ・圧縮されます。AVIF を使う場合は、対応していないブラウザ向けに `<Picture formats={['avif']} fallbackFormat="webp">` で WebP も出してください。URL を固定したいファイルが必要になったら `public/` を作って置きます。
+- **色・余白**: `src/styles/global.css` の `:root` にある CSS 変数を使ってください。`--color-brand` はロゴの黄色で、アクセントの線や点と、hover / focus など操作に反応する部分に使います (光ケーブルのオレンジは `light-cable.svg` の中の色です)。小見出しなどの左の黄色い縦線は、ユーティリティクラス `.accent-bar` で付けられます。
+- **文字**: 文字は白 (`--color-text`) で、サイズも本文と同じに統一しています (`h3` も本文と同じサイズ)。大きいのはセクション見出し (`h2`) とファーストビューだけで、少し目立たせたい文字には `--font-size-emphasis` を使います。灰色 (`--color-text-muted`) は入室方法の STEP 番号にだけ使っています。
+- **活動場所・定例MT**: 部屋や曜日・時間は `src/consts.ts` の `MEETING` にまとめてあり、「Ultra-Coinsとは」と「入室方法」の両方に反映されます。
+- **人数**: 「Ultra-Coinsとは」の人数は `src/components/Introduction.astro` にあります。更新したら、同じファイルの `MEMBERS_AS_OF` (「2026年12月時点」など) も変えてください。
+- **フォント**: Astro の [Fonts API](https://docs.astro.build/en/guides/fonts/) で Google Fonts (Krona One / Sawarabi Gothic) をビルド時にダウンロードし、自サイトから配信しています。設定は `astro.config.mjs` の `fonts` にあり、ページ全体の書体は Sawarabi Gothic (`body` に指定) で、英字のタイトルなど Krona One にしたい部分にだけユーティリティクラス `.font-krona` を付けます。CSS からは `var(--font-krona)` / `var(--font-sawarabi)` でも使えます。Sawarabi Gothic (日本語) は、`src/` のソースに含まれる文字だけに絞ったフォントを作っています (ファイル数・サイズを大幅に減らすため)。`src/` の外 (外部 API など) から日本語の文章を持ってきて表示する場合は、`astro.config.mjs` の `sourceGlyphs` にその文字を加えてください。文字の一覧は設定を読み込むときに作るので、`pnpm dev` の実行中に新しい漢字などを書き足した場合は、開発サーバーを再起動すると反映されます。
+- **画像**: `src/assets/` に置き、`astro:assets` の `<Image />` / `<Picture />` で読み込むと、表示サイズに合わせてリサイズ・圧縮されます。AVIF を使う場合は、対応していないブラウザ向けに `<Picture formats={['avif']} fallbackFormat="webp">` で WebP も出してください。キャプション付きの写真は `Photo.astro` を使うと、この設定がそろいます。URL を固定したいファイルが必要になったら `public/` を作って置きます。
 - **スタイル**: 基本的に各コンポーネントの `<style>` (スコープ付き) に書きます。メディアクエリはモバイルファースト (`min-width`) で書いています。
-- **セクションの追加**: `<Section id="..." title="...">` で囲むと、見出しのスタイルとページ内リンク (`/#id`) がそろいます。トップページには `#about` / `#blog` / `#join` があります。
+- **セクションの追加**: `<Section id="..." title="...">` で囲むと、見出しのスタイルとページ内リンク (`/#id`) がそろいます。トップページには `#about` / `#features` / `#activities` / `#join` があります。
 
 ## メタ情報・アイコン
 

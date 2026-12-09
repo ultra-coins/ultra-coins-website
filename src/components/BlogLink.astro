@@ -2,24 +2,20 @@
 import { BLOG_URL } from '../consts';
 ---
 
-<div class="blog">
-  <h3 class="title font-sawarabi">Ultra-Coins Blog</h3>
-  <a href={BLOG_URL} class="card">
-    <span class="description font-sawarabi">Blogの閲覧はこちらから</span>
-    <span class="arrow" aria-hidden="true">
-      <svg viewBox="0 0 32 16" width="32" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M0 8h30M23 1l7 7-7 7"></path>
-      </svg>
-    </span>
-  </a>
-</div>
+<h3 class="title accent-bar">Ultra-Coins Blog</h3>
+<a href={BLOG_URL} class="card">
+  <span>Blogの閲覧はこちらから</span>
+  <span class="arrow" aria-hidden="true">
+    <svg viewBox="0 0 32 16" width="32" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M0 8h30M23 1l7 7-7 7"></path>
+    </svg>
+  </span>
+</a>
 
 <style>
   .title {
     margin: 0 0 16px;
-    padding-left: 16px;
-    border-left: 3px solid var(--color-brand);
-    font-size: 1.3em;
+    font-size: var(--font-size-emphasis);
     font-weight: normal;
   }
 
@@ -30,15 +26,10 @@ import { BLOG_URL } from '../consts';
     gap: 24px;
     padding: 24px 20px;
     border: 1px solid var(--color-line);
-    border-left: 3px solid var(--color-brand);
     text-decoration: none;
     transition:
       border-color 0.3s,
       background-color 0.3s;
-  }
-
-  .description {
-    word-break: auto-phrase;
   }
 
   .arrow {

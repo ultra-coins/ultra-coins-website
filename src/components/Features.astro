@@ -22,7 +22,7 @@ const features = [
     {
       features.map(({ title, body }) => (
         <article class="feature">
-          <h3 class="feature-title font-sawarabi">{title}</h3>
+          <h3 class="feature-title accent-bar">{title}</h3>
           <p>{body}</p>
         </article>
       ))
@@ -38,15 +38,12 @@ const features = [
 
   .feature-title {
     margin: 0 0 16px;
-    padding-left: 16px;
-    border-left: 3px solid var(--color-brand);
     font-weight: normal;
   }
 
   .feature p {
     margin: 0;
-    line-height: 1.8;
-    word-break: auto-phrase;
+    line-height: var(--line-height-body);
   }
 
   @media (min-width: 800px) {

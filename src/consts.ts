@@ -12,6 +12,15 @@ export const BLOG_URL = new URL('/blog/', import.meta.env.SITE).href;
 
 export const CONTACT_EMAIL = 'ultra@coins.tsukuba.ac.jp';
 
+/** 活動場所と定例MT (学生会議)。「Ultra-Coinsとは」と「入室方法」の両方に出る */
+export const MEETING = {
+  room: '3D212',
+  roomDetail: '第3エリア D棟 2階',
+  weekday: '水曜',
+  start: '18:30',
+  duration: '約1時間',
+} as const;
+
 /** サイトのデザイン・制作者 (フッターのクレジットと twitter:creator に使う) */
 export const AUTHOR = {
   name: 'Yuki Osada',
