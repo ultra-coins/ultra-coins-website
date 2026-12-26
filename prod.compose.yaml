@@ -1,4 +1,4 @@
-#timestamp:20261226144009699597644
+#timestamp:20261226145337326605616
 services:
   ultra-coins-website:
     image: ghcr.io/ultra-coins/ultra-coins-website/website:main
