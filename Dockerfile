@@ -1,8 +1,11 @@
-FROM node:24-slim AS build
+FROM node:24.24.0-slim AS build
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
-RUN npm install -g corepack@latest && corepack enable
+# 最新版を無条件に入れず、Renovate に待機期間つきで更新させる
+# renovate: datasource=npm depName=corepack
+ARG COREPACK_VERSION=0.37.0
+RUN npm install -g corepack@${COREPACK_VERSION} && corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # pnpm のストアをキャッシュして、依存が変わらない再ビルドを速くする
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
@@ -10,7 +13,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 COPY . .
 RUN pnpm run build
 
-FROM nginx:alpine AS runtime
+FROM nginx:1.31.11-alpine AS runtime
 
 # LABEL は最終ステージに書かないとイメージに残らない。source は GHCR のパッケージとレポジトリの紐付けに使われる
 LABEL org.opencontainers.image.title="ultra-coins-website" \

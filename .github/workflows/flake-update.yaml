@@ -1,0 +1,98 @@
+name: flake-update
+
+# flake.lock を週に 1 回更新する。すべてのチェックが通ったときだけ、PR を作って main にマージする。
+# 詳しくは .github/WORKFLOW.md
+on:
+  schedule:
+    - cron: '0 3 * * 3' # 水曜 12:00 (JST)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: flake-update
+
+env:
+  BRANCH: flake-update
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 更新をブランチに push する
+    outputs:
+      sha: ${{ steps.update.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Update flake.lock
+        id: update
+        run: |
+          nix flake update
+          if git diff --quiet -- flake.lock; then
+            echo "flake.lock is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update flake.lock" -- flake.lock
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # 更新後のツールを動かすので、書き込み権限は渡さない
+  test:
+    needs: update
+    if: needs.update.outputs.sha != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yaml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+
+  merge:
+    needs: [update, test]
+    if: needs.update.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # マージする
+      pull-requests: write # PR を作る
+      statuses: write # チェックの結果を記録する
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SHA: ${{ needs.update.outputs.sha }}
+    steps:
+      # GITHUB_TOKEN で作った PR では test.yaml が始まらない。
+      # 上の test ジョブで済んでいるので、その結果を必須チェックと同じ名前で記録する
+      - name: Report the test result
+        run: |
+          gh api --silent "repos/$GH_REPO/statuses/$SHA" -f state=success \
+            -f context=check -f description="Passed in flake-update" -f target_url="$RUN_URL"
+      # 設定の「Allow GitHub Actions to create and approve pull requests」が必要
+      - name: Open the pull request
+        id: pr
+        run: |
+          # 前回の実行が下のステップで失敗していると、PR が開いたまま残っている
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --head "$BRANCH" --base main --title "chore: update flake.lock" \
+              --body "Weekly update of \`flake.lock\`. Test result: $RUN_URL")
+          fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+      # CodeQL が終わるまでは main の ruleset に断られるので、繰り返し試す。
+      # GITHUB_TOKEN でのマージでは deploy.yaml が始まらないが、flake.lock は本番のコンテナに入らないので問題ない
+      - name: Merge the update into main
+        env:
+          PR: ${{ steps.pr.outputs.pr }}
+        run: |
+          for _ in $(seq 40); do
+            sleep 15
+            if gh pr merge "$PR" --merge --match-head-commit "$SHA"; then exit 0; fi
+          done
+          echo "::error::could not merge $PR"
+          exit 1

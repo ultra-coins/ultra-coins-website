@@ -1,7 +1,6 @@
 # Ultra-Coins の Website
 
 [![deploy](https://github.com/ultra-coins/ultra-coins-website/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/ultra-coins/ultra-coins-website/actions/workflows/deploy.yaml)
-
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
@@ -47,13 +46,14 @@ pnpm i
 
 ## コマンド
 
-| コマンド       | 内容                                                                           |
-| -------------- | ------------------------------------------------------------------------------ |
-| `pnpm dev`     | 開発サーバーを立ち上げる (http://localhost:4321)                               |
-| `pnpm build`   | `dist/` に静的サイトをビルドする                                               |
-| `pnpm preview` | ビルド結果をローカルで確認する                                                 |
-| `pnpm check`   | `astro check` による型チェックと Prettier の整形チェック (CI でも実行されます) |
-| `pnpm format`  | Prettier でコードを整形する                                                    |
+| コマンド          | 内容                                                                           |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`        | 開発サーバーを立ち上げる (http://localhost:4321)                               |
+| `pnpm build`      | `dist/` に静的サイトをビルドする                                               |
+| `pnpm preview`    | ビルド結果をローカルで確認する                                                 |
+| `pnpm check`      | `astro check` による型チェックと Prettier の整形チェック (CI でも実行されます) |
+| `pnpm format`     | Prettier でコードを整形する                                                    |
+| `pnpm test:smoke` | 下の Docker で配信しているサイトの起動テスト (CI でも実行されます)             |
 
 Docker でビルド・配信を確認する場合は、以下を実行すると http://localhost:5000 で見られます。
 
@@ -149,7 +149,7 @@ nginx/nginx.conf     # 本番コンテナの nginx 設定
 
 `main` ブランチに push されると GitHub Actions (`.github/workflows/deploy.yaml`) が以下を行います。
 
-1. `.github/workflows/test.yaml` を呼び出し、`pnpm check` (型チェック・整形チェック) と `pnpm build` を実行
+1. `.github/workflows/test.yaml` を呼び出し、`pnpm check` (型チェック・整形チェック)、`pnpm build`、コンテナの起動テストを実行
 2. 1 が通ったら、コンテナイメージをビルドして `ghcr.io` に push
 3. `release/prod.compose.yaml` を `release` ブランチに push
 
@@ -161,10 +161,11 @@ Pull Request でも同じ `test.yaml` が実行されるので、PR で通った
 
 ## 依存パッケージの更新
 
-[Renovate](https://docs.renovatebot.com/) (`renovate.json`) が更新の Pull Request を作ります。
+更新は自動で行われ、チェックが通ると `main` にマージされて本番に反映されます。
 
-- `package.json` に書いてあるパッケージ・GitHub Actions・コンテナイメージなどは、新しいバージョンが出ると個別に PR が作られます。
-- 間接的な依存 (依存パッケージがさらに依存しているもの) は `pnpm-lock.yaml` にしか載らないため、週に 1 回 lockfile 全体を更新する PR (Lock file maintenance) で更新します。
-- 脆弱性が見つかったパッケージは、間接的な依存も含めて ([OSV](https://osv.dev/) を参照して) すぐに PR が作られます。
+- **[Renovate](https://docs.renovatebot.com/)** (`renovate.json`): npm パッケージ・pnpm・GitHub Actions などを、公開から 7 日待って更新し、土曜にマージします。`package.json` に書いてあるパッケージの脆弱性の修正は、待たずにマージします。間接的な依存は、週に 1 回 `pnpm-lock.yaml` を作り直して更新します。
+- **`flake-update`** (`.github/workflows/flake-update.yaml`): 毎週水曜に `flake.lock` を更新します。
+
+例外や、問題のある更新が入ったときの戻し方は [.github/WORKFLOW.md](.github/WORKFLOW.md) にまとめています。
 
 手元で確認する場合は `pnpm audit` (既知の脆弱性) と `pnpm outdated` (新しいバージョン) を使ってください。

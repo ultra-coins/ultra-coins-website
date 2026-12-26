@@ -4,8 +4,12 @@ on:
   pull_request:
     branches: ['main']
   workflow_dispatch:
-  # deploy.yaml からも呼び出して、同じチェックを通ったものだけをデプロイする
+  # deploy.yaml と flake-update.yaml からも呼び出して、同じチェックを通ったものだけを main や本番に反映する
   workflow_call:
+    inputs:
+      ref:
+        description: チェックするコミット (省略すると、呼び出し元のイベントのコミット)
+        type: string
 
 permissions:
   contents: read
@@ -16,14 +20,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # この名前は main の必須チェックと flake-update.yaml でも使っている
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
       - name: Install Nix
-        uses: cachix/install-nix-action@v32
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
       - name: Check and Build
         run: nix develop --command bash -c "pnpm install --frozen-lockfile && pnpm check && pnpm build"
+      - name: Start the Container
+        run: docker compose up --build --wait
+      - name: Smoke Test
+        env:
+          AGENT_BROWSER_ARGS: --no-sandbox # Ubuntu のランナーでは Chromium のサンドボックスが使えない
+        run: nix develop --command pnpm test:smoke

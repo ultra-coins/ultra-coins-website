@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+# 間接的な依存も含めて、公開から 3 日 (分で指定) たっていないバージョンは入れない
+minimumReleaseAge: 4320
