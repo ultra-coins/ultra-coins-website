@@ -1,5 +1,15 @@
 # Ultra-Coins の Website
 
+[![deploy](https://github.com/ultra-coins/ultra-coins-website/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/ultra-coins/ultra-coins-website/actions/workflows/deploy.yaml)
+
+[![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)](https://nginx.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+[![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/)
+
 このレポジトリは、Ultra-Coins のウェブサイト (https://ultra.coins.tsukuba.ac.jp/) として機能します。
 
 ウェブサイトは [Astro](https://astro.build/) で作られた静的サイトで、ビルド結果を nginx のコンテナで配信しています。
