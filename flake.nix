@@ -19,6 +19,8 @@
             nodejs_24
             corepack
             agent-browser
+            # コミット時のチェック (lefthook.yml) で使う
+            gitleaks
           ];
         };
       }

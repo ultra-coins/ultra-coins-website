@@ -10,7 +10,8 @@
     "check": "astro check && prettier --check .",
     "format": "prettier --write .",
     "test:smoke": "node scripts/smoke-test.ts",
-    "astro": "astro"
+    "astro": "astro",
+    "prepare": "lefthook install"
   },
   "dependencies": {
     "astro": "7.4.14",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "24.19.4",
+    "lefthook": "2.3.3",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "0.14.1",
     "typescript": "6.0.3"

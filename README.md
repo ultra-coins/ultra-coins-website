@@ -24,7 +24,7 @@ https://deepwiki.com/ultra-coins/ultra-coins-website/
 
 ### 非 Nix ユーザーの場合
 
-Node.js と pnpm をインストールしてください。
+Node.js と pnpm、[gitleaks](https://github.com/gitleaks/gitleaks) (コミット時のチェックで使います) をインストールしてください。
 pnpm のバージョンは `package.json` の `packageManager` で固定されているので、corepack を使うと自動で揃います。
 
 ```shell
@@ -42,6 +42,23 @@ pnpm i
 ```shell
 nix develop -c $SHELL
 pnpm i
+```
+
+## コミット時のチェック (pre-commit)
+
+[lefthook](https://lefthook.dev/) により、コミット時に以下が自動で実行されます。1 つでも失敗すると、コミットは中断されます。フックは `pnpm i` の実行時に登録されます。設定は [`lefthook.yml`](./lefthook.yml) にあります。
+
+| 名前        | 内容                                                                                |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `build`     | ビルドが通るかの確認                                                                |
+| `fmt`       | コミット対象のファイルを Prettier で整形 (整形した結果は自動でコミットに含まれます) |
+| `gitleaks`  | コミット対象に API キーなどの秘密情報が含まれていないかの確認                       |
+| `typecheck` | 型チェック (`astro check`)                                                          |
+
+コミットせずに実行する場合は、対象のファイルを `git add` してから以下を実行してください。
+
+```shell
+pnpm lefthook run pre-commit
 ```
 
 ## コマンド
