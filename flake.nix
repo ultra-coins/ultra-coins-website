@@ -15,7 +15,7 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            # Dockerfile (node:24-slim) と合わせる
+            # Dockerfile の node とメジャーバージョンを合わせる
             nodejs_24
             corepack
             agent-browser
