@@ -1,0 +1,12 @@
+# コミット時のチェック。詳しくは README.md
+pre-commit:
+  commands:
+    typecheck:
+      run: pnpm astro check
+    fmt:
+      run: pnpm prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    build:
+      run: pnpm build
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact

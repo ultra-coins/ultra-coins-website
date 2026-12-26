@@ -7,9 +7,10 @@ WORKDIR /app
 ARG COREPACK_VERSION=0.37.0
 RUN npm install -g corepack@${COREPACK_VERSION} && corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# pnpm のストアをキャッシュして、依存が変わらない再ビルドを速くする
+# pnpm のストアをキャッシュして、依存が変わらない再ビルドを速くする。
+# --ignore-scripts は、git の無いコンテナで prepare (lefthook install) が失敗するのを避けるため
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --store-dir=/pnpm/store
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
 COPY . .
 RUN pnpm run build
 
