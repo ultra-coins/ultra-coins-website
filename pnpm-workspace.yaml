@@ -4,3 +4,9 @@ allowBuilds:
   lefthook: false
 # 間接的な依存も含めて、公開から 3 日 (分で指定) たっていないバージョンは入れない
 minimumReleaseAge: 4320
+# svgo (astro の依存) が、脆弱性のある css-what と domutils の古いバージョンを求めるので、修正版に上げる。
+# svgo が css-select 7 以降を使うようになったら消す
+overrides:
+  css-select: 7.0.0
+  css-what: 8.1.0
+  domutils: 4.1.2
